@@ -1,0 +1,248 @@
+---
+import PageLayout from '@/layouts/BaseLayout.astro'
+import ProjectArt from '@/components/home/ProjectArt.astro'
+import { Icon } from 'astro-pure/user'
+import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
+import { profile as p } from '../profile'
+const posts = sortMDByDate(await getBlogCollection()).slice(0, 4)
+const date = (value: Date) => value.toISOString().slice(0, 10).replaceAll('-', '.')
+---
+<PageLayout meta={{ title: '首页' }} highlightColor='#8caec5'>
+  <noscript>
+    <nav aria-label='首页快捷导航'><a href='/blog'>文章</a><a href='#notes'>笔记</a><a href='#projects'>项目</a><a href='#about'>关于</a></nav>
+  </noscript>
+  <main>
+    <header id='about'>
+      <div class='identity'>
+        <img src={p.avatar} width='90' height='90' alt={`${p.name} 的头像`} />
+        <div>
+          <h1>{p.name}<svg viewBox='0 0 32 32' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2.3' stroke-linecap='round'>
+            {[0,60,120].map(angle=><path transform={`rotate(${angle} 16 16)`} d='M16 2V30M12 6L16 10 20 6M12 26L16 22 20 26'/>)}</svg></h1>
+          <p>{p.tagline}</p>
+        </div>
+      </div>
+      <div class='social'>
+        <a href={p.github}><Icon name='github' class='size-4' /> GitHub</a>
+        <a href='/rss.xml'><Icon name='rss' class='size-4' /> 订阅</a>
+      </div>
+      <p class='intro'>{p.about}</p>
+      <button class='terminal-trigger' type='button' aria-haspopup='dialog' aria-controls='profile-terminal'><span aria-hidden='true'>›_</span> 在站内终端里看看</button>
+    </header>
+    <dialog id='profile-terminal' aria-labelledby='terminal-title'>
+      <div class='terminal-shell'>
+        <div class='terminal-head'><span id='terminal-title'><i aria-hidden='true'></i> Xiaohan / local</span><button class='terminal-close' type='button' aria-label='关闭终端'>×</button></div>
+        <div class='terminal-screen' role='log' aria-live='polite' aria-relevant='additions text'>
+          <p class='terminal-welcome'>这是站内模拟终端，只读取公开的首页内容。输入 <b>help</b> 查看可用命令。</p>
+          <div class='terminal-output'></div>
+        </div>
+        <div class='terminal-shortcuts' aria-label='快捷命令'>
+          <button type='button' data-command='help'>help</button><button type='button' data-command='about'>about</button><button type='button' data-command='projects'>projects</button><button type='button' data-command='posts'>posts</button><button type='button' data-command='clear'>clear</button>
+        </div>
+        <form class='terminal-form'>
+          <label for='terminal-input'><span aria-hidden='true'>xiaohan@local:~$</span><span class='sr-only'>输入白名单命令</span></label><input id='terminal-input' name='command' autocomplete='off' spellcheck='false' inputmode='text' aria-describedby='terminal-help' /><button type='submit' aria-label='执行命令'>↵</button>
+        </form>
+        <p id='terminal-help' class='terminal-help'>仅支持 help、about、projects、posts、clear，不执行系统命令。</p>
+      </div>
+    </dialog>
+    <div class='theme-wave' aria-hidden='true'></div>
+    <section id='projects'>
+      <h2>精选项目 <small>Projects</small></h2>
+      <div class='work'>
+        {p.projects.map(project => <a href={project.href} target='_blank' rel='noopener noreferrer'>
+          <div><strong>{project.name}<span>↗</span></strong><p>{project.description}</p></div>
+          <div class='art'><ProjectArt icon={project.icon}/></div>
+        </a>)}
+      </div>
+    </section>
+    <div class='reading'>
+      <section id='posts'>
+        <h2>文章 <small>Writing</small><a href='/blog'>全部文章 <span aria-hidden='true'>→</span></a></h2>
+        {posts.map(({id,data},i) => <a class='post' href={`/blog/${id}`}>
+          <div><h3>{data.title}</h3>{i === 0 && <p>{data.description}</p>}</div>
+          <time datetime={data.publishDate.toISOString()}>{date(data.publishDate)}</time>
+        </a>)}
+      </section>
+      <section id='notes'>
+        <h2>笔记 <small>Notes</small></h2>
+        {p.notes.map((note,i) => <details open={i===0}>
+          <summary><time>{note.date}</time><span>{note.title}</span></summary>
+          <p>{note.body}</p>
+        </details>)}
+      </section>
+    </div>
+  </main>
+</PageLayout>
+<style>
+  main {
+    --muted-text:#495e72; --quiet:#536b81; --accent:#215981; --line:#8199ac48;
+    --surface:#f1f6fa; --ink:#507fa3;
+    position:relative; width:min(100%,58rem); margin:.85rem auto 4.5rem;
+    font-kerning:normal; -webkit-tap-highlight-color:rgb(90 148 188 / .18);
+    font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  :global(.dark) main {
+    --muted-text:#becad5; --quiet:#9cb0c1; --accent:#acd3f2;
+    --surface:#1b2b3a; --ink:#89b4d6;
+  }
+  section,header { scroll-margin-top:6rem }
+  header {display:grid;justify-items:center;margin-bottom:2.7rem}
+  noscript nav {display:none}
+  @media(max-width:639px){noscript nav {position:relative;display:flex;justify-content:space-evenly;margin-bottom:1.5rem}noscript a{padding:.7rem}}
+  .identity,.social,.social a,h1,h2,.work a,strong,summary{display:flex;align-items:center}
+  .identity {gap:1.45rem}
+  .identity img{border-radius:50%;box-shadow:0 0 0 3px #ffffff96,0 6px 18px #263a511a}
+  h1{font:normal 3.35rem/1.06 Georgia,'Times New Roman',serif;letter-spacing:-.038em}
+  h1 svg{width:.45em;margin:-.37em 0 0 .23em;color:var(--ink);transform:rotate(12deg)}
+  p {color:var(--muted-text);line-height:1.8;text-wrap:pretty}
+  .identity p{font-size:.96rem;margin-top:.35rem;letter-spacing:.035em}
+  .social{gap:1.25rem;margin:.7rem auto .55rem;font-size:.89rem;font-weight:500}
+  .social a{gap:.45rem;min-height:2.5rem}
+  .social a+a:before{content:'';height:.86rem;width:1px;background:var(--line);margin-right:.8rem}
+  .intro{font-size:.94rem;text-align:center;max-width:34rem;text-wrap:balance}
+  h2{gap:.72rem;font-size:1.18rem;line-height:1.5;letter-spacing:.04em;font-weight:650;margin-bottom:.9rem;min-height:2.5rem}
+  small{font:italic 1rem/1.4 Georgia,serif;color:var(--quiet);letter-spacing:.012em;padding-top:.13em}
+  #projects h2:after{content:'';height:1px;background:var(--line);flex:1;margin-left:.5rem}
+  .work,.reading {display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);gap:2.75rem}
+  .work a:not(:first-child){padding-inline:1.85rem .4rem}
+  .work a{border-radius:1rem}
+  .work a:first-child{box-shadow:inset 0 0 0 1px rgb(116 158 189 / .17)}
+  .work a{gap:.9rem;justify-content:space-between;padding:1rem .5rem 1rem 1rem;min-width:0}
+  .work a:first-child{padding:1rem 1.7rem;background:linear-gradient(106deg,var(--surface),color-mix(in srgb,var(--surface) 74%,var(--ink)));border-radius:1rem}
+  .work p{font-size:.91rem;margin-top:.32rem;line-height:1.6}
+  strong{font-size:1.36rem;letter-spacing:-.025em;font-weight:650;gap:.55rem}
+  strong span{color:var(--quiet);font-weight:400;font-size:.98rem}
+  .art{width:25%;flex:none;color:var(--ink)}.work a:first-child .art{width:36%}
+  .reading{margin-top:2.35rem}
+  h2 a{margin-left:auto;color:var(--quiet);font-size:.83rem;letter-spacing:normal;font-weight:400;padding:.4rem 0}
+  .post{display:flex;justify-content:space-between;align-items:baseline;gap:.9rem;line-height:1.6;border-bottom:1px solid var(--line);padding:1rem 0}
+  .post:first-of-type{display:block;padding-top:.1rem}
+  h3{font-weight:500;font-size:1.01rem;text-wrap:pretty}
+  .post:first-of-type h3{font-size:1.21rem;font-weight:600;line-height:1.55;text-wrap:balance}
+  .post p{margin:.42rem 0 .5rem;font-size:.92rem}
+  time{color:var(--quiet);font:normal .78rem/1.6 Consolas,monospace;white-space:nowrap}
+  #notes{border-left:1px solid var(--line);padding-left:calc(1.85rem - 1px)}
+  #notes h2{margin-bottom:.38rem}
+  summary{gap:.8rem;cursor:pointer;min-height:3.2rem;font-size:.96rem;font-weight:500}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:'';margin-left:auto;flex:0 0 .8rem;height:.8rem;color:var(--quiet);background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat}
+  details[open] summary:after{background-size:100% 1.5px,1.5px 0;rotate:180deg}
+  details[open] summary time{color:var(--accent)}
+  details p{font-size:.89rem;margin:0 0 .5rem .1rem;padding:.1rem 0 .1rem .95rem;border-left:2px solid var(--ink)}
+  :global(#main-container:has(#projects) #headerExpandContent a){position:relative}
+  :global(#main-container:has(#projects) #headerExpandContent a::after){content:'';position:absolute;bottom:.16rem;left:.75rem;right:.75rem;height:2px;background:currentColor;scale:0 1;transform-origin:left}
+  :global(#main-container:has(#projects) #headerExpandContent a:is(:hover,:focus-visible)::after){scale:1}
+  :global(#main-container:has(#projects) :is(a,button,summary):focus-visible){outline:2px solid #5896c6;outline-offset:3px}
+  .work a:is(:active,:focus-visible){--lift:1;color:var(--accent);box-shadow:inset 0 0 0 1px var(--ink)}
+  .work strong span,h2 a span{display:inline-block}
+  .post h3{width:fit-content;background:linear-gradient(var(--ink),var(--ink)) left bottom / 0 1px no-repeat}
+  .post:is(:active,:focus-visible) h3{background-size:100% 1px}
+  main :is(a,summary):is(:active,:focus-visible){color:var(--accent)}
+  main :is(a,summary):active{background-color:rgb(96 146 182 / .14)}
+  @media(hover:hover) and (pointer:fine){
+    main :is(a,summary):hover{color:var(--accent)}
+    .post:hover h3{background-size:100% 1px}
+    .work a:hover{--lift:1;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 62%,transparent)}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .work a{transition:color .2s,box-shadow .24s,scale .14s}
+    .work a:active{scale:.985}
+    .work strong span,h2 a span{transition:translate .24s ease-out}
+    .work strong span{translate:calc(3px * var(--lift,0)) calc(-3px * var(--lift,0))}
+    h2 a:is(:hover,:focus-visible) span{translate:3px 0}
+    :global(#main-container:has(#projects) #headerExpandContent a::after){transition:scale .21s ease-out}
+    .post h3{transition:background-size .28s ease-out}
+    summary:after{transition:rotate .26s ease,background-size .2s}
+    @supports (interpolate-size:allow-keywords) and selector(details::details-content){
+      details{interpolate-size:allow-keywords}
+      details::details-content{block-size:0;overflow:clip;opacity:0;transition:block-size .27s ease,opacity .22s,content-visibility .27s allow-discrete}
+      details[open]::details-content{block-size:auto;opacity:1}
+    }
+  }
+  @media(prefers-reduced-motion:reduce){
+    :global(html:has(#projects)),:global(#main-container:has(#projects) *){scroll-behavior:auto!important;transition:none!important;animation:none!important}
+  }
+  @media(max-width:920px){.reading{gap:2rem}.work{gap:.65rem}.work a:first-child{padding:1rem 1.15rem}#notes{padding-left:1.5rem}}
+  @media(max-width:760px){
+    :global(#main-container:has(#projects) header-component){margin-bottom:2.1rem}
+    main{width:min(100%,34rem);margin:.25rem auto 3rem;padding:0 .25rem}
+    header{margin-bottom:1.6rem}.identity{gap:1rem}.identity img{width:4.15rem;height:4.15rem}
+    h1{font-size:2.55rem}.identity p{font-size:.83rem;letter-spacing:0;margin-top:.22rem}
+    .social{margin:.4rem 0 .25rem}.social a{min-height:44px}.intro{font-size:.89rem;line-height:1.72}
+    .post p{text-wrap:balance;max-width:21em}
+    h2{font-size:1.12rem;gap:.65rem;margin-bottom:.7rem}small{font-size:.94rem}
+    .work,.reading{display:block}.work a,.work a:first-child,.work a:not(:first-child){padding:.8rem 1rem;min-height:5.75rem}
+    h2{min-height:2rem}h2 a{display:flex;align-items:center;gap:.3rem;min-height:44px}
+    .work a:first-child .art{width:min(32%,7.8rem)}.art{width:3.55rem;margin-right:.5rem}.work a:first-child .art{margin:0}
+    .work p{font-size:.84rem}.work strong{font-size:1.15rem}
+    .reading{margin-top:.6rem}.post{padding:.85rem 0;gap:.6rem}.post:first-of-type h3{font-size:1.12rem}.post p{font-size:.9rem;margin:.25rem 0}
+    .post:not(:first-of-type){display:grid;gap:.22rem}.post h3{font-size:1rem}
+    #notes{border:0;padding:0;margin-top:1.9rem}#notes h2{margin-bottom:.2rem}
+    details p{font-size:.95rem}
+  }
+  .terminal-trigger{display:inline-flex;align-items:center;gap:.55rem;margin-top:.65rem;padding:.46rem .72rem;border:1px solid var(--line);border-radius:.55rem;background:transparent;color:var(--quiet);font:500 .79rem/1.2 Consolas,monospace;cursor:pointer;transition:color .2s,border-color .2s,background-color .2s,scale .14s}
+  .terminal-trigger span{color:var(--accent);font-size:1rem}.terminal-trigger:hover,.terminal-trigger:focus-visible{color:var(--accent);border-color:var(--ink);background:var(--surface)}.terminal-trigger:active{scale:.975}
+  dialog{max-width:min(36rem,calc(100vw - 2rem));width:100%;padding:0;border:1px solid var(--line);border-radius:1rem;background:transparent;color:inherit;box-shadow:0 24px 80px #0c1c2c4d}
+  dialog::backdrop{background:#12233366;backdrop-filter:blur(4px)}.terminal-shell{overflow:hidden;border-radius:inherit;background:#10202d;color:#dcebf5;box-shadow:inset 0 0 0 1px #b6d4e51f;font:13px/1.6 Consolas,'SFMono-Regular',monospace}
+  .terminal-head{display:flex;align-items:center;justify-content:space-between;padding:.65rem .85rem;border-bottom:1px solid #c4e1f31c;color:#a9c2d2;background:#1a3040}.terminal-head i{display:inline-block;width:.55rem;height:.55rem;margin-right:.38rem;border-radius:50%;background:#98c7e3;box-shadow:0 0 0 3px #98c7e322}.terminal-close{padding:.1rem .38rem;color:#b5cada;font-size:1.25rem;line-height:1;border-radius:.3rem}.terminal-close:hover,.terminal-close:focus-visible{background:#b5cada1f;color:white}
+  .terminal-screen{min-height:15rem;max-height:22rem;overflow:auto;padding:1rem}.terminal-welcome{margin:0 0 .8rem;color:#a9c4d6}.terminal-output p{margin:.5rem 0;white-space:pre-wrap}.terminal-line{display:grid;grid-template-columns:max-content 1fr;gap:.8rem}.terminal-line>span:first-child{color:#8dc6e8}.terminal-line>span:last-child{color:#e3eef5;white-space:pre-wrap}
+  .terminal-shortcuts{display:flex;flex-wrap:wrap;gap:.4rem;padding:.55rem .85rem;border-top:1px solid #c4e1f31c}.terminal-shortcuts button{padding:.2rem .5rem;border:1px solid #9bc4df55;border-radius:.3rem;color:#b8d9eb;background:#9bc4df14;font:inherit}.terminal-shortcuts button:hover,.terminal-shortcuts button:focus-visible{background:#9bc4df2e;color:#fff}
+  .terminal-form{display:flex;align-items:center;gap:.55rem;padding:.6rem .85rem;border-top:1px solid #c4e1f31c}.terminal-form label{color:#8dc6e8;white-space:nowrap}.terminal-form input{min-width:0;flex:1;padding:.2rem 0;border:0;outline:0;color:white;background:transparent;font:inherit}.terminal-form>button{padding:.1rem .45rem;border:1px solid #9bc4df55;border-radius:.3rem;color:#b8d9eb}.terminal-help{margin:0;padding:.4rem .85rem .65rem;color:#89a8ba;font-size:.72rem}.theme-wave{display:none}
+  @media(prefers-reduced-motion:no-preference){.terminal-trigger{transition:color .2s,border-color .2s,background-color .2s,scale .14s}.theme-wave{position:fixed;z-index:999;display:block;pointer-events:none;left:var(--wave-x,50%);top:var(--wave-y,50%);width:2px;height:2px;border-radius:50%;background:var(--wave-color,#10202d);scale:0;opacity:0}.theme-wave.is-moving{animation:theme-ripple .56s cubic-bezier(.2,.7,.2,1) forwards}@keyframes theme-ripple{0%{scale:0;opacity:.98}72%{scale:max(100vw,100vh);opacity:.98}100%{scale:max(100vw,100vh);opacity:0}}
+    dialog[open]{animation:terminal-in .18s ease-out both}@keyframes terminal-in{from{opacity:0;translate:0 7px;scale:.985}to{opacity:1;translate:0;scale:1}}
+  }
+  @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}.terminal-trigger,.terminal-shortcuts button,.terminal-close{transition:none!important}.theme-wave{display:none}}
+  @media(max-width:760px){.terminal-trigger{min-height:44px;padding:.62rem .8rem}.terminal-shell{font-size:12px}.terminal-screen{min-height:13rem}.terminal-line{display:block}.terminal-line>span{display:block}.terminal-line>span:first-child{margin-bottom:.15rem}.terminal-shortcuts button{min-height:36px;padding:.35rem .6rem}}
+  @media(max-width:365px){.identity img{width:3.4rem;height:3.4rem}.identity{gap:.7rem}.identity p{font-size:.77rem}.work a:first-child .art{width:26%}}
+</style>
+<script>
+  const commands: Record<string, string> = {
+    help: '可用命令：help  about  projects  posts  clear',
+    about: 'Xiaohan\n写代码，也写下代码之外的小事。\n这里收集开发、设计和日常观察。',
+    projects: '精选项目\n  clip-agent  视频切片与智能剪辑工具调研\n  kuros       仿库街区的社区应用项目',
+    posts: '最近文章\n  在小屏幕上，重新读一遍自己的文章\n  剪掉三秒钟，为什么反而显得更慢\n  给下一次打开仓库的人留一张地图'
+  }
+  function setupProfileInteractions() {
+    const root = document.querySelector('main')?.parentElement
+    if (!root || root.dataset.profileReady === 'true') return
+    root.dataset.profileReady = 'true'
+    const trigger = document.querySelector<HTMLButtonElement>('.terminal-trigger')
+    const dialog = document.querySelector<HTMLDialogElement>('#profile-terminal')
+    const input = document.querySelector<HTMLInputElement>('#terminal-input')
+    const form = document.querySelector<HTMLFormElement>('.terminal-form')
+    const output = document.querySelector<HTMLElement>('.terminal-output')
+    const shortcuts = document.querySelectorAll<HTMLButtonElement>('[data-command]')
+    if (!trigger || !dialog || !input || !form || !output) return
+    let previousFocus: HTMLElement = trigger
+    const print = (command: string) => {
+      if (command === 'clear') { output.replaceChildren(); return }
+      const line = document.createElement('p'); line.className = 'terminal-line'
+      const prompt = document.createElement('span'); prompt.textContent = `~$ ${command}`
+      const response = document.createElement('span'); response.textContent = commands[command] || `未知命令：${command}。输入 help 查看白名单。`
+      line.append(prompt, response); output.append(line)
+      document.querySelector<HTMLElement>('.terminal-screen')?.scrollTo({top: 9999})
+    }
+    const open = () => { previousFocus = document.activeElement as HTMLElement || trigger; dialog.showModal(); input.value = ''; requestAnimationFrame(() => input.focus()) }
+    const close = () => { if (dialog.open) dialog.close(); previousFocus?.focus() }
+    trigger.addEventListener('click', open)
+    dialog.addEventListener('click', event => { if (event.target === dialog) close() })
+    dialog.querySelector<HTMLButtonElement>('.terminal-close')?.addEventListener('click', close)
+    form.addEventListener('submit', event => { event.preventDefault(); const command = input.value.trim().toLowerCase(); if (command) print(command); input.value = '' })
+    shortcuts.forEach(button => button.addEventListener('click', () => { input.value = button.dataset.command || ''; print(input.value); input.value = ''; input.focus() }))
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && dialog.open) close() })
+  }
+  function setupThemeRipple() {
+    if (document.documentElement.dataset.rippleReady === 'true') return
+    document.documentElement.dataset.rippleReady = 'true'
+    document.addEventListener('click', event => {
+      const target = (event.target as HTMLElement).closest<HTMLButtonElement>('#toggleDarkMode')
+      if (!target || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const wave = document.querySelector<HTMLElement>('.theme-wave'); if (!wave) return
+      const rect = target.getBoundingClientRect(); const x = rect.left + rect.width / 2; const y = rect.top + rect.height / 2
+      const nextColor = document.documentElement.classList.contains('dark') ? '#f4f8fb' : '#10202d'
+      wave.style.setProperty('--wave-color', nextColor); wave.style.setProperty('--wave-x', `${x}px`); wave.style.setProperty('--wave-y', `${y}px`); wave.classList.remove('is-moving'); void wave.offsetWidth; wave.classList.add('is-moving')
+      wave.addEventListener('animationend', () => wave.classList.remove('is-moving'), {once:true})
+    }, true)
+  }
+  setupProfileInteractions(); setupThemeRipple()
+  document.addEventListener('astro:page-load', () => { setupProfileInteractions(); setupThemeRipple() }, { once: false })
+</script>

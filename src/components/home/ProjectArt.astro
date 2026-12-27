@@ -1,0 +1,55 @@
+---
+interface Props { icon: string }
+const { icon } = Astro.props
+---
+{icon === 'clip' ? (
+  <svg viewBox='0 0 198 124' fill='none' aria-hidden='true'>
+    <defs>
+      <pattern id='perforation' width='13' height='12' patternUnits='userSpaceOnUse'><rect x='3' y='3' width='7' height='5' rx='1.3' fill='currentColor' opacity='.64'/></pattern>
+      <clipPath id='frame'><rect x='16' y='23' width='144' height='70' rx='4'/></clipPath>
+    </defs>
+    <g class='film' transform='rotate(-8 95 62)'>
+      <rect x='8' y='10' width='160' height='96' rx='9' stroke='currentColor' stroke-width='1.4'/>
+      <path d='M15 12H161V22H15ZM15 95H161V105H15Z' fill='url(#perforation)'/>
+      <g clip-path='url(#frame)'>
+        <path d='M16 23H160V93H16Z' fill='currentColor' opacity='.13'/>
+        <circle cx='120' cy='44' r='11' fill='#fff' opacity='.88'/>
+        <path d='M10 85L51 48 71 65 103 43 145 76 172 65V100H10Z' fill='currentColor' opacity='.38'/>
+        <path d='M28 94L78 61 95 75 131 55 171 80V100H28Z' fill='currentColor' opacity='.54'/>
+        <path d='M4 67L27 56 68 83 89 73 109 81 145 66 176 81V99H4Z' fill='currentColor' opacity='.82'/>
+        <path d='M80 44L80 74 104 59Z' fill='#fff' stroke='#fff' stroke-width='3' stroke-linejoin='round'/>
+      </g>
+    </g>
+    <g class='pointer' transform='translate(150 58) rotate(9)' stroke-linejoin='round'>
+      <path d='M0 0L36 25 21 27 28 44 18 48 11 31 0 41Z' fill='currentColor' stroke='var(--surface)' stroke-width='4'/>
+    </g>
+    <path d='M184 14V30M176 22H192M175 35V41M172 38H178' stroke='currentColor' stroke-width='2' stroke-linecap='round'/>
+  </svg>
+) : (
+  <svg viewBox='0 0 100 100' fill='none' aria-hidden='true'>
+    <g stroke='currentColor' stroke-linejoin='round' stroke-width='1.6'>
+      <path d='M8 63L50 41 92 63 50 85Z' opacity='.4' stroke-dasharray='3 4'/>
+      <path d='M8 50L50 72 92 50V61L50 83 8 61Z' fill='currentColor' fill-opacity='.22'/>
+      <path d='M8 50L50 28 92 50 50 72Z' fill='currentColor' fill-opacity='.13'/>
+      <path d='M50 72V83'/>
+      <g class='layer'>
+        <path d='M8 34L50 56 92 34V45L50 67 8 45Z' fill='currentColor' fill-opacity='.46'/>
+        <path d='M8 34L50 12 92 34 50 56Z' fill='var(--surface)'/>
+        <path d='M29 23L71 45M29 45L71 23M50 56V67'/>
+        <path d='M50 34L71 23 92 34 71 45Z' fill='currentColor' fill-opacity='.65'/>
+      </g>
+    </g>
+  </svg>
+)}
+<style>
+  svg { overflow: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    .film, .pointer, .layer {
+      /* Keep the original SVG rotation pivots in viewBox coordinates. */
+      transition: translate .38s cubic-bezier(.2,.75,.25,1), rotate .38s cubic-bezier(.2,.75,.25,1);
+    }
+    .film { translate: calc(-6px * var(--lift, 0)) calc(-3px * var(--lift, 0)); rotate: calc(5deg * var(--lift, 0)); }
+    .pointer { translate: calc(7px * var(--lift, 0)) calc(5px * var(--lift, 0)); transition-duration: .24s; }
+    .layer { translate: 0 calc(-10px * var(--lift, 0)); }
+  }
+</style>
